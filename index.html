@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!--
+  경비 내역 — 홈 화면 시작 페이지
+  이 페이지는 아이콘·이름만 담고, 실제 웹앱(Apps Script)은 아래 틀 안에서 열립니다.
+  ▼ 아래 APP_URL 에 웹앱 주소(…/exec)를 붙여 넣으세요. 웹앱을 "새 버전"으로 배포해도 주소는 그대로라 다시 고칠 필요 없어요.
+-->
+<script>const APP_URL = 'https://script.google.com/macros/s/AKfycbyDeIof7-lMpCEO_E3UM_0yhUGLhtfOXWBUb_0XesfCtZ8RiD5_cJmKHV8edFYPRW2o/exec';</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경비 내역</title>
+<meta name="application-name" content="경비 내역">
+<meta name="apple-mobile-web-app-title" content="경비 내역">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  @media (prefers-color-scheme: dark) { html, body { background: #000; } }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #cover {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; background: #16181d; color: #fff; font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    transition: opacity .3s; text-align: center; padding: 24px; box-sizing: border-box;
+  }
+  #cover img { width: 96px; height: 96px; border-radius: 22px; }
+  #cover.gone { opacity: 0; pointer-events: none; }
+  #cover small { color: #aab; }
+  #cover b { color: #d9a441; }
+</style>
+</head>
+<body>
+<div id="cover">
+  <img src="icon-192.png" alt="">
+  <div id="msg">불러오는 중…</div>
+</div>
+<script>
+  const cover = document.getElementById('cover'), msg = document.getElementById('msg');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) {
+    msg.innerHTML = '<b>웹앱 주소가 아직 없어요</b><br><small>index.html 맨 위 APP_URL 에<br>…/exec 주소를 넣어 주세요</small>';
+  } else {
+    const f = document.createElement('iframe');
+    f.id = 'app';
+    f.src = APP_URL;
+    f.allow = 'camera; clipboard-write';
+    f.onload = () => cover.classList.add('gone');
+    document.body.prepend(f);
+    // 인터넷이 느리거나 끊겨도 15초 뒤엔 가림막을 걷어 안쪽 안내가 보이게
+    setTimeout(() => cover.classList.add('gone'), 15000);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
